@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "amd-vega64-ui-english.zip"
+      - "amd-vega64-settings-english.zip"
       - ".github/workflows/windows-build.yml"
   pull_request:
     branches: [main]
@@ -20,10 +21,14 @@ jobs:
       - name: Extract translated source archive
         shell: pwsh
         run: |
-          if (!(Test-Path "amd-vega64-ui-english.zip")) {
-            throw "Upload amd-vega64-ui-english.zip to the repository root first."
+          $archive = "amd-vega64-settings-english.zip"
+          if (!(Test-Path $archive)) {
+            $archive = "amd-vega64-ui-english.zip"
           }
-          Expand-Archive -LiteralPath "amd-vega64-ui-english.zip" -DestinationPath "source" -Force
+          if (!(Test-Path $archive)) {
+            throw "Upload an English source ZIP to the repository root first."
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath "source" -Force
           $project = "source/acontese-amd-legacy"
           if (!(Test-Path "$project/launcher/Cargo.toml")) {
             throw "The archive does not contain launcher/Cargo.toml at the expected path."
